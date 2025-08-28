@@ -224,7 +224,7 @@ LOGIN_REDIRECT_URL = 'home'
 # Internationalization
 # https://docs.djangoproject.com/en/{{ docs_version }}/topics/i18n/
 
-LANGUAGE_CODE = os.environ.get('DJANGO_LOCALE', 'en-us')
+LANGUAGE_CODE = os.environ.get('DJANGO_LOCALE', 'pl')
 USE_THOUSAND_SEPARATOR = os.environ.get('USE_THOUSAND_SEPARATOR', 'True') == 'True'
 
 # Static files (CSS, JavaScript, Images)
