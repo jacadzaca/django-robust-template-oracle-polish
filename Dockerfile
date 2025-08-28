@@ -1,6 +1,6 @@
 FROM python:3.11 AS compile-image
 
-ENV TZ="Europe/London"
+ENV TZ="Europe/Warsaw"
 
 # https://pythonspeed.com/articles/activate-virtualenv-dockerfile/
 ENV PATH="/opt/venv/bin:$PATH"
@@ -24,7 +24,7 @@ LABEL org.opencontainers.image.base.name="docker.io/python:3.11"
 ENV PYTHONBUFFERED=1
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV PATH="/opt/venv/bin:$PATH"
-ENV TZ="Europe/London"
+ENV TZ="Europe/Warsaw"
 
 WORKDIR /home/{{ project_name }}
 

@@ -129,7 +129,7 @@ if not DEBUG:
 
 
 # Timezone
-TIME_ZONE = os.environ.get('TZ', 'UTC')
+TIME_ZONE = os.environ.get('TZ', 'Europe/Warsaw')
 
 USE_I18N = True
 
