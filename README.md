@@ -1,38 +1,39 @@
-# django-robust-template
-A simple django project template that I believe is a good starting point
-for a project that is a small/medium internal tools (e.g a dashboard used by your department).
-This template includes:
- - boilerplate for django password authentication
- - boilerplate for configuring django error pages
- - boilerplate for [django-jazzmin](https://django-jazzmin.readthedocs.io/) configuration
- - [Github Actions](https://docs.github.com/en/actions) for running tests
- using [pytest](https://docs.pytest.org/en/stable/), type checking using [mypy](https://www.mypy-lang.org/), linting with [ruff](https://docs.astral.sh/ruff/) checking whether the program's version
- was bumped
- - a starting point for the UI
- - a Docker image definition that runs the application via [bjoern](https://github.com/jonashaag/bjoern)
- - most of [django settings](https://docs.djangoproject.com/en/{{ docs_version }}/ref/settings/) you'd like to define via environment
- variables exposed
- - [Whitenoise](https://whitenoise.readthedocs.io/en/latest/) for django configured
+# django-robust-template-oracle-polish
+Prosty szablon projektów django, który jest dobrym punktem startowyn dla projektów z ambicjami
+na nieduże narzędzie wewnętrzne (np. stronę do rezerwacji salek).
+
+Ten szablon zawiera:
+ - typowy kod implementujący wbudowaną w django autoryzację
+ - typowy kod konfigurujący strony z handlerami błędów http
+ - konfigurację [django-jazzmin](https://django-jazzmin.readthedocs.io/)
+ - [Github Actions](https://docs.github.com/en/actions) wywołujące [pytest](https://docs.pytest.org/en/stable/), [mypy](https://www.mypy-lang.org/), [ruff](https://docs.astral.sh/ruff/) i sprawdzania czy wersja aplikacji została podbita. 
+ - przejrzyste UI z potencjałem do "upiększenia"
+ - obraz Dockera odpaljący aplikację przy pomocy [bjoern](https://github.com/jonashaag/bjoern)
+ - większość [ustawień django](https://docs.djangoproject.com/en/{{ docs_version }}/ref/settings/) ładowanych z zmiennych środowiskowych 
+ - konfiguracja [Whitenoise](https://whitenoise.readthedocs.io/en/latest/) pod django
+ - połączenie do sqlite (w przypadku nie podania parametrów połączenia do bazy Oracle) skonfigurowane w taki sposób,
+ żeby datetime były trzymane w odpowiedniej strefie czasowej
  - sqlite configured such that the datestimes are stored in the correct timezone
- - useful [django system checks](#list-of-custom-django-system-checks)
+ - przydatne [django system checks](#lista-nowych-django-system-checków)
 
 # Usage
-I believe that it's best to fork this repository and modify the template slightly
-to your liking. You can also use this repository as a template as such:
+Uważam, że najlepszym sposobem użytkowania tego szablonu jest zforkowanie tego repozytorium i 
+modyfikacja go pod swoje preferencje. Jeżeli szablon jest odpowiedni w stanie tutaj, można załadować
+przy pomocy poniższej komendy:
 
 ```bash
-PROJECT_NAME="<INSERT YOUR PROJECT NAME HERE>"
-PROJECT_DESCRIPTION="<INSERT A SHORT PROJECT DESCRIPTION HERE>"
-MAINTAINER_EMAIL="<INSERT THE PROJECT'S MAINTAINER EMAIL HERE>"
-COMPANY_DOMAIN="<INSERT THE EMAIL DOMAIN OF YOUR COMPANY HERE>"
-COMPANY_NAME="<INSERT YOUR COMPANY NAME HERE>"
+PROJECT_NAME="<WPISZ TUTAJ NAZWĘ PROJEKTU>"
+PROJECT_DESCRIPTION="<WPISZ TUTAJ KRÓTKI OPIS PROJEKTU>"
+MAINTAINER_EMAIL="<WPISZ TUTAJ EMAIL OSOBY ODPOWIEDZIALNEJ ZA UTRZYMYWANIE PROJEKTU>"
+COMPANY_DOMAIN="<WPISZ TUTAJ DOMENĘ MAILOWĄ SWOJEJ FIRMY>"
+COMPANY_NAME="<WPISZ TUTAJ NAZWĘ SWOJEJ FIRMY>"
 
 python -m venv venv \
     && source venv/bin/activate \
     && pip install django django-jazzmin whitenoise pytest pytest-django pytest-xdist coverage mypy django-stubs ruff bjoern \
     && pip freeze > requirements.txt
 
-django-admin startproject --template "https://github.com/jacadzaca/django-robust-template/archive/refs/heads/master.zip" --name "Dockerfile" --name "pyproject.toml"  --name "CHANGELOG.md" --exclude ".git" --name "README.md" "${PROJECT_NAME}" .
+django-admin startproject --template "https://github.com/jacadzaca/django-robust-template-oracle-polish/archive/refs/heads/master.zip" --name "Dockerfile" --name "pyproject.toml"  --name "CHANGELOG.md" --exclude ".git" --name "README.md" "${PROJECT_NAME}" .
 
 sed -ie "s/{{ project_name }}/$PROJECT_NAME/g" .github/workflows/check_version_bumped.yml
 sed -ie "s/{{ project_name }}/$PROJECT_NAME/g" .github/workflows/check_enviroment_variables_included_in_readme.yml
@@ -44,7 +45,7 @@ sed -ie "s/your.name@example.com/MAINTAINER_EMAIL/g" $PROJECT_NAME/settings.py
 sed -ie "s/example.com/COMPANY_DOMAIN/g" $PROJECT_NAME/settings.py
 ```
 
-or using PowerShell:
+albo przy użyciu skryptu Powershell:
 
 ```pwershell
 $PROJECT_NAME = "<INSERT YOUR PROJECT NAME HERE>"
@@ -78,86 +79,81 @@ django-admin startproject --template "https://github.com/jacadzaca/django-robust
 ```
 
 
-# Explanation of environment variables
-| Variable name           | Goal                                                                             | What happens if empty?                                      | Default value                                                    |
-|-------------------------|----------------------------------------------------------------------------------|-------------------------------------------------------------|------------------------------------------------------------------|
-| SECRET_KEY              | signing sessions, cookies etc                                                    | the application is started in DEBUG mode with a default key | `openssl rand -base64 30`                                        |
-| PORT                    | port on which the application is to listen                                       | default value is used                                       | `8080`                                                           |
-| DOMAIN                  | easy including of images, links etc. in the emails                               | default value is used                                       | `127.0.0.1:{PORT}`                                               |
-| TZ                      | specifying the applications timezone                                             |                                                             | `UTC`                                                            |
-| EMAIL_USE_TLS           | specifying whether to send emails using TLS                                      | default value is used                                       | `False`                                                          |
-| EMAIL_HOST              | specifying the host of the SMTP server’s                                         | emails are stored in files instead of being sent            | N/A                                                              |
-| EMAIL_PORT              | specifying the SMTP server’s port                                                | default value is used                                       | `26`                                                             |
-| EMAIL_HOST_USER         | specifying the SMTP server user                                                  | default value is used                                       | N/A                                                              |
-| EMAIL_HOST_PASSWORD     | specifying the SMTP server user’s password                                       | default value is used                                       | N/A                                                              |
-| DEFAULT_FROM_EMAIL      | specifying the default email from which the application sends message            | default value is used                                       | `{{ project_name\|title }}Bot <{{ project_name }}@domain.com`    |
-| SERVER_EMAIL            | specifying the default email from which the applications send emails with errors | default value is used                                       | `{{ project_name\|title }}Errors <{{ project_name }}@domain.com` |
-| DJANGO_LOCALE           | specifying the applications language                                             | default value is used                                       | `en-us`                                                          |
-| USE_THOUSAND_SEPARATOR  | specifying whether to use a thousand separator                                   | default value is used                                       | `True`                                                           |
-| STATIC_ROOT             | specifying the folder with static files when DEBUG is False                      | default value is used                                       | `/var/www/{{ project_name }}/static`                             |
-| ORACLE_HOST             | specifying the host of a Oracle database to connect to                           | application connects uses SQLite instead                    | ``                                                               |
-| ORACLE_SERVICE_NAME     | specifying the service name of a Oracle database to connect to                   | application connects uses SQLite instead                    | ``                                                               |
-| ORACLE_USER             | specifying the user of a Oracle database to connect to                           | application connects uses SQLite instead                    | ``                                                               |
-| ORACLE_PASSWORD         | specifying the password of a Oracle database to connect to                       | application connects uses SQLite instead                    | ``                                                               |
-| ORACLE_PORT             | specifying the port of a Oracle database to connect to                           | default value is used                                       | `1521`                                                           |
+# Wyjaśnienie zmiennych środowiskowych
+| Nazwa zmiennej          | Cel zmiennej                                                                              | Co się dzieje jeżeli zmienna nie jest zdefiniowana?         | Domyślna wartość                                                 |
+|-------------------------|-------------------------------------------------------------------------------------------|-------------------------------------------------------------|------------------------------------------------------------------|
+| SECRET_KEY              | określenie klucza do podpisywania sesji, ciasteczke etc.                                  | aplikacja włączy się w trybie DEBUG z domyślnym kluczem     | `openssl rand -base64 30`                                        |
+| PORT                    | określa port na którym będzie nasłuchiwać aplikacja                                       | domyślna wartość                                            | `8080`                                                           |
+| DOMAIN                  | proste załączenie obrazków, linków itp. w mailach                                         | domyślna wartość                                            | `127.0.0.1:{PORT}`                                               |
+| TZ                      | określa strefę czasową używaną przez aplikację                                            | domyślna wartość                                            | `Europe/Warsaw`                                                  |
+| EMAIL_USE_TLS           | określa czy aplikacja łącząć sie do serwera SMTP powinna używać TLS                       | domyślna wartość                                            | `False`                                                          |
+| EMAIL_HOST              | określa host serwera SMTP, którego aplikacja ma używać do wysyłania maili                 | maile są zrzucane do plików zamiast wysyłane                | N/A                                                              |
+| EMAIL_PORT              | określa port serwera SMTP, którego aplikacja ma używać do wysyłania maili                 | domyślna wartość                                            | `26`                                                             |
+| EMAIL_HOST_USER         | określa nazwę użytkownika na serwerze SMTP, którego aplikacja ma używać do wysyłania maili| domyślna wartość                                            | N/A                                                              |
+| EMAIL_HOST_PASSWORD     | określa hasło użytkownika serwera SMTP, którego aplikacja ma używać do wysyłania maili    | domyślna wartość                                            | N/A                                                              |
+| DEFAULT_FROM_EMAIL      | określa domyślny email, z którego aplikacja będzie wysyłać maile do użytkowników          | domyślna wartość                                            | `{{ project_name\|title }}Bot <{{ project_name }}@domain.com`    |
+| SERVER_EMAIL            | określa email, z którego aplikacja będzie wysyłać maile z błędami do administratorów      | domyślna wartość                                            | `{{ project_name\|title }}Errors <{{ project_name }}@domain.com` |
+| DJANGO_LOCALE           | określa tłumaczenie aplikacji                                                             | domyślna wartość                                            | `pl`                                                             |
+| USE_THOUSAND_SEPARATOR  | określa czy używać separatora dzisiętnego, czy nie                                        | domyślna wartość                                            | `True`                                                           |
+| STATIC_ROOT             | określa katalog z plikami, gdy aplikacja nie dziala w trybie DEBUG                        | domyślna wartość                                            | `/var/www/{{ project_name }}/static`                             |
+| ORACLE_HOST             | określa host bazy Oracle do której aplikacja ma się łączyć                                | aplikacja łączy się do bazy SQLite                          | ``                                                               |
+| ORACLE_SERVICE_NAME     | określa service nam bazy Oracle do której aplikacja ma się łączyć                         | apliakcja łączy się do bazy SQLite                          | ``                                                               |
+| ORACLE_USER             | określa nazwę użytkownika na bazie Oracle, do której aplikacja ma się połączyć            | aplikacja łączy się do bazy SQLite                          | ``                                                               |
+| ORACLE_PASSWORD         | określa hasło użytkownika na bazie Oracle, do której aplikacja ma się połączyć            | aplikacja łączy się do bazy SQLite                          | ``                                                               |
+| ORACLE_PORT             | określa port na którym baza nasłuchuje baza Oracle, do której aplikacja ma sie połączyć   | domyślna wartość                                            | `1521`                                                           |
 
-# List of custom django system checks
- - `django_robust_template.J001` - emits an error if a first-party model dose not specify `verbose_name`. This is so the field's
- name is nicely displeyd when rendering forms, in admin etc.
- - `django_robust_template.J002` - emits an error if a first-party model field's does not specify `db_comment`. This is so
- each field is somewhat documented
- - `django_robust_template.J003` - emits an error if a first-party model's field does not explicitly specify `null` argument. 
- This is since [explicit is better than implicit](https://peps.python.org/pep-0020/)
- - `django_robust_template.J004` - emits an error if a first-party model's field does not explicitly specify `blank` argument.
- This is since [explicit is better than implicit](https://peps.python.org/pep-0020/)
- - `django_robust_template.J005` - emits a warning if a first-party model's CharField does not explicitly.
- specify `max_length` argument. This is since [explicit is better than implicit](https://peps.python.org/pep-0020/)
- - `django_robust_template.J006` - emits a warning if a first-party model's field `db_comment` argument contains
- non-ascii characters. This is since some databases might throw odd errors if the comment contains non-ascii text.
- - `django_robust_template.J007` - emits a warning if a first-party model's `BooleanField` dose not explicitly define
- the `default` argment. This is since a `BooleanField` by [default allows None which is probably not desired](https://docs.djangoproject.com/en/{{ docs_version }}/ref/models/fields/#booleanfield) and since [explicit is better than implicit](https://peps.python.org/pep-0020/)
- - `django_robust_template.J008` - emits a warning if a first-party models's field specfies a `default` argument but
- not the [`db_default`](https://docs.djangoproject.com/en/{{ docs_version }}/ref/models/fields/#db-default) argument. This is since
- if the database is ETL outside of django context, we'd like the default value to also be present.
- - `django_robust_template.J009` - emits an error if a first-party model's ForeingKey or ManyToManyField 
- dose not explicitly specify the `related_name` argument. This is since [explicit is better than implicit](https://peps.python.org/pep-0020/)
- - `django_robust_template.J010` - emits an error if a first-party model's ForeingKey or ManyToManyField dose not
- explicitly specify the `related_query_name` argument. This is since [explicit is better than implicit](https://peps.python.org/pep-0020/)
- - `django_robust_template.J011` - emits an error if a first-party model has no explicitly defiend `Meta`. This is
- since [explicit is better than implicit](https://peps.python.org/pep-0020/)
- - `django_robust_template.J012` - emits a warning if a first-party model's field dose not specify `help_text`
- argument. This is since I belive that most form fields become easier to understand with `help_text`.
- - `django_robust_template.J013` - emits an error if a first-party model has no explicitly specified `editable` argument.
- This is since by default, `editable=True` and [explicit is better than implicit](https://peps.python.org/pep-0020/).
- - `django_robust_template.J014` - emits an error if a first-party model dose not explicitly specify `verbose_name` in
- its `Meta`. This is to provide better interoperability (working as expected, out of the box) with admin etc. and since [explicit is better than implicit](https://peps.python.org/pep-0020/) and [django sets a defuault `verbose_name`](https://docs.djangoproject.com/en/{{ docs_version }}/ref/models/options/#verbose-name).
- - `django_robust_template.J015` - emits an error if a first-party model has no explicitly specified
- `verbose_name_plural` in its `Meta`. This is to provide better interoperability with admin etc. and since
- [explicit is better than implicit](https://peps.python.org/pep-0020/) and [django sets a default `verbose_name_plural`](https://docs.djangoproject.com/en/{{ docs_version }}/ref/models/options/#verbose-name-plural)
- - `django_robust_template.J016` - emits an error if a first-party model has no `db_table_comment` specified in its
- Meta. This is so each table is somehow documented.
- - `django_robust_template.J017` - emits a warning if a first-party model's `db_table_comment` is non-ascii. This is
- since some databases might throw odd errirs if the comment contains non-ascii text.
- - `django_robust_template.J018` - emits an error if a first-party models has no `db_table` specified in its `Meta`.
- This is so to ensure all of the tables used by the django follow a naming convention (e.g. are prefixed with the
- program's name).
- - `django_robust_template.J019` - emits an error if a first-party model's ManyToManyField dose not explicitly specify 
- the `db_table` argument. This is to ensure tables used by the program follow a naming convetion and since [explicit is better than implicit](https://peps.python.org/pep-0020/)
- - `django_robust_template.J020` - emits an error if a first-party model has not `default_permissions` specified in
- its `Meta`. This is so to ensure the table with permissions isn't needlesl cluttered [(django creates some permission by default)](https://docs.djangoproject.com/en/{{ docs_version }}/ref/models/options/#default-permissions) and since [explicit is better than implicit](https://peps.python.org/pep-0020/)
- - `django_robust_template.J021` - emits a warning if a first-party model does not contain a field named
- `last_modified_at`. This is since I consider such field useful to have on *all* models.
- - `django_robust_template.J022` - emits a warning if a first-party model dose not explicitly specify a `__str__`
- method. This is since [explicit is better than implicit](https://peps.python.org/pep-0020/) and to ensure better 
- interoperability with admin etc.
- - `django_robust_template.J023` - emits a warning if a first-party mdoel does not explicitly specify a `__repr__`
- method. This is since I conside such method useful for debugging.
- - `django_robust_template.J024` - emits a warning if a first-party model does not specify a `get_absoulte_url`
- method. This is to improve interoperability with django.
+# Lista nowych django system checków
+ - `django_robust_template.J001` - wyświetla błąd jeżeli model z aplikacji nie określa `verbose_name`. Nie zdefiniowanie `verbose_name`
+ sprawia, że pole jest integruje się z django w mniej oczekiwany sposób
+ - `django_robust_template.J002` - wyświetla błąd jeżeli model z aplikacji nie określa `db_comment`. Zdefiniowanie `db_comment`
+ sprawia, że każde pole jest jako tako zdokumentowane.
+ - `django_robust_template.J003` - wyświetla błąd jeżeli model z aplikacji nie określa `null` jawnie, w myśl zasady
+ [explicit is better than implicit](https://peps.python.org/pep-0020/)
+ - `django_robust_template.J004` - wyświetla błąd jeżeli model z aplikacji nie określa `blank` jawnie, w myśl zasady
+ [explicit is better than implicit](https://peps.python.org/pep-0020/)
+ - `django_robust_template.J005` - wyświetla ostrzeżenie jeżeli model z aplikacji posiadający CharField nie określa
+ jawnie `max_length`, w myśl zasady [explicit is better than implicit](https://peps.python.org/pep-0020/)
+ - `django_robust_template.J006` - wyświetla ostrzeżenie jeżeli model z aplikacji posiada pole z `db_comment`, które
+ ma znaki specjalne, w myśl zasady, że bazy danych mogą źle trawić komentarze z takimi znakami.
+ - `django_robust_template.J007` - wyświetla ostrzeżenie jeżeli model z aplikacji posiada BooleanField, które nie
+ określa jawnie `default`. Domyślnie, `BooleanField` [zezwala na wartości NULL, co prawdopodobnie nie jest pożądane](https://docs.djangoproject.com/en/{{ docs_version }}/ref/models/fields/#booleanfield).
+ Ponadto, [explicit is better than implicit](https://peps.python.org/pep-0020/).
+ - `django_robust_template.J008` - wyświetla ostrzeżenie jeżeli pole w modelu z aplikacji definiuje `default`, ale nie
+ [`db_default`](https://docs.djangoproject.com/en/{{ docs_version }}/ref/models/fields/#db-default). Jeżeli
+ dane są ładowane poza kontekstem django, to oczekiwalibyśmy, że domyślne wartości będą honorowane.
+ - `django_robust_template.J009` - wyświetla błąd jeżeli model z aplikacji z polem ForeingKey albo ManyToManyField
+ jawnie nie określa `related_name`, w myśl zasady, że [explicit is better than implicit](https://peps.python.org/pep-0020/)
+ - `django_robust_template.J010` - wyświetla błąd jeżeli model z aplikacji z polem ForeingKey albo ManyToManyField
+ jawnie nie określa `related_query_name`, w myśl zasady, że [explicit is better than implicit](https://peps.python.org/pep-0020/)
+ - `django_robust_template.J011` - wyświetla błąd jeżeli model z aplikacji nie określa jawnie `Meta`, w myśl zasady
+ że [explicit is better than implicit](https://peps.python.org/pep-0020/)
+ - `django_robust_template.J012` - wyświetla ostrzeżenie jeżeli model z aplikacji ma pole, które nie określa `help_text`.
+ - `django_robust_template.J013` - wyświetla błąd jeżeli model z aplikacji ma pole, które nie określa jawnie `editable`,
+ w myśl zasady, że [explicit is better than implicit](https://peps.python.org/pep-0020/).
+ - `django_robust_template.J014` - wyświetla błąd jeżeli model z aplikacji ma pole, które nie określa `verbose_name` w
+ swoim `Meta`.
+ - `django_robust_template.J015` - wyświetla błąd jeżeli model z aplikacji nie określa jawnie
+ `verbose_name_plural` w swoim `Meta`.
+ - `django_robust_template.J016` - wyświetla błąd jeżeli model z aplikacji nie określa `db_table_comment` w swoim
+ Meta.
+ - `django_robust_template.J017` - wyświetla ostrzeżenie jeżeli model z aplikacji `db_table_comment` ma znaki specjalne
+ - `django_robust_template.J018` - wyświetla błąd jeżeli model z aplikacji nie określa jawnie `db_table` w swoim `Meta`.
+ - `django_robust_template.J019` - wyświetla błąð jeżeli model z aplikacji z polem ManyToManyField nie określa jawnie `db_table`,
+ w myśl zasady że [explicit is better than implicit](https://peps.python.org/pep-0020/)
+ - `django_robust_template.J020` - wyświetla błąd jeżeli model z aplikacji nie określa jawnie `default_permissions` w swoim `Meta`,
+ w myśl zasady, że [explicit is better than implicit](https://peps.python.org/pep-0020/)
+ - `django_robust_template.J021` - wyświetla ostrzeżenie jeżeli model z aplikacji nie zawiera pola o naziwe
+ `last_modified_at`.
+ - `django_robust_template.J022` - wyświetla ostrzeżenie jeżeli model z aplikacji nie definiuje jawnie metody `__str__`,
+ w myśl zasady, że [explicit is better than implicit](https://peps.python.org/pep-0020/)
+ - `django_robust_template.J023` - wyświetla ostrzeżenie jeżeli model z aplikacji niedefiniuje jawnie metody `__repr__`,
+ która jest użyteczna przy np. debuggowania albo czytaniu logów.
+ - `django_robust_template.J024` - wyświetla ostrzeżenie jeżeli model z aplikacji nie definiuje metody `get_absoulte_url`.
+ Metoda `get_absoulte_url` sprawia, że aplikacja lepiej współgra z django.
 
-Please keep in mind that using this specific set of checks is highly subjective  -- if you feel like 
-any of the is stupid, you can to remove any of the from `checks.py` or disable any of them by specifying 
-`SILENCED_SYSTEM_CHECKS` in your `settings.py`, e.g:
+Powyższa lista zawiera sprawdzania, które ja *osobiście* uważam za przydatne/poprawiające jakość kodu.
+Jeżeli uważasz dane sprawdzenie za niepotrzebne/zbyt rygrystyczne możesz usunąc je bezpośrednio w `checks.py`
+albo wyłączyć w `settings.py` w poniższy sposób:
 
 ```python
 SILENCED_SYSTEM_CHECKS = [
@@ -166,7 +162,7 @@ SILENCED_SYSTEM_CHECKS = [
 ```
 
 
-# Default design
+# Domyślny design UI
 
-![Preview of the default design](preview.png)
+![Podgląd domyślnego designu UI](preview.png)
 
