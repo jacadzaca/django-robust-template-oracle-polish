@@ -1,10 +1,10 @@
 {% extends 'base.html' %}
 
-{% block title %}You were successfully logged out{% endblock%}
+{% block title %}Zostałeś wylogowany{% endblock%}
 
 {% block main %}
     <div>
-        <h2>You were successfully logged out</h2>
-        <a title="Click here to log in again" href="{% url 'login' %}">Click here to log in again</a>
+        <h2>Zostałeś pomyślnie wylogowany</h2>
+        <a title="Zaloguj się ponownie" href="{% url 'login' %}">Kliknij tutaj, aby zalogować się ponownie</a>
     </div>
 {% endblock %}

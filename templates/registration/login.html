@@ -1,10 +1,10 @@
 {% extends 'base.html' %}
 
-{% block title %}Log in{% endblock%}
+{% block title %}Zaloguj się{% endblock%}
 
 {% block main %}
     <div class="flex-column gap-small">
-        <h2>Log in</h2>
+        <h2>Zaloguj się</h2>
         {% if form.non_field_errors %}
             <ul>
                 {% for error in form.non_field_errors %}
@@ -23,11 +23,11 @@
                     {% endif %}
                 </div>
             {% endfor %}
-            <button title="Click here to log in" type="submit">Log in</button>
+            <button title="Kliknij tutaj, aby się zalogować" type="submit">Zaloguj się</button>
         </form>
-        <a title="Click here to reset your password" 
+        <a title="Kliknij tutaj, aby zresetować hasło" 
             href="{% url 'password_reset' %}">
-            Can't remeber your password? Click here to reset it
+            Nie pamiętasz swojego hasła? Kliknij tutaj, aby je zresetować
         </a>
     </div>
 {% endblock %}

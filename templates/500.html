@@ -1,12 +1,12 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Nie znaleziono strony{% endblock %}
+{% block title %}Poważny błąd serwera{% endblock %}
 
 {% block main %}
     <div class="flex-column flex-center gap-x-big">
-        <img title="500 error image" alt='500 error image' src="{% static '500.png' %}">
-        <b>500 - something went terribly wrong</b>
+        <img title="Obrazek dla błędu HTTP 500" alt="Obrazek dla błędu HTTP 500" src="{% static '500.png' %}">
+        <b>500 - coś poszło bardzo źle</b>
     </div>
 {% endblock %}
 

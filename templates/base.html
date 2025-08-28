@@ -16,15 +16,15 @@
         <nav>
             <div class="flex-column flex-center gap-x-big">
                 {% if request.user.is_authenticated %}
-                    <a title="Click here to go to the homepage" href="{% url 'home' %}">
-                        <img width="100vw" height="100vh" src="{% static 'logo.png' %}" alt="project_name logo">
+                    <a title="Kliknij tutaj, aby przejść do storny głownej" href="{% url 'home' %}">
+                        <img width="100vw" height="100vh" src="{% static 'logo.png' %}" alt="logo project_name">
                     </a>
                     {% if request.user.is_staff %}
-                        <a title="Click here to go to the admin panel" 
+                        <a title="Kliknij tutaj, aby przejść do panelu administratora" 
                             target="_blank"
                             href="{% url 'admin:index' %}" 
                             class="nav-button">
-                            Admin panel
+                            Panel administratora
                         </a>
                     {% endif %}
                 {% else %}
@@ -35,14 +35,14 @@
                     {% if request.user.is_authenticated %}
                         <form method="POST" action="{% url 'logout' %}" class="nav-button">
                             {% csrf_token %}
-                            <button title="Click here to log out" 
+                            <button title="Kliknij tutaj, aby się wylogować" 
                                     type="submit">
-                                Log out
+                                Wyloguj się
                             </button>
                         </form>
                     {% endif %}
                     <span title="project_name v{{ project_version }}" class="nav-element">
-                        Made with &heartsuit; by Author
+                        Z &heartsuit; od Author
                     </span>
                 </div>
         </nav>
